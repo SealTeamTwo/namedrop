@@ -1,5 +1,13 @@
 import { useState } from 'react'
-import { leaveRoom, setPlayerColor, setTurnOrder, startGame } from '../lib/room'
+import {
+  leaveRoom,
+  setGameMode,
+  setPlayerColor,
+  setTurnOrder,
+  startGame,
+  startKmk,
+} from '../lib/room'
+import { randomPeople } from '../lib/wikipedia'
 import { isDiscordActivity, useSpeaking } from '../discord'
 import { getVolume, setVolume } from '../sounds'
 
@@ -11,7 +19,9 @@ const CARD_COLORS = [
 export default function Lobby({ room, roomCode, playerId, onLeft }) {
   const [copied, setCopied] = useState(false)
   const [error, setError] = useState(null)
+  const [busy, setBusy] = useState(false)
   const speaking = useSpeaking()
+  const mode = room.mode ?? 'whoami'
 
   const isHost = room.hostId === playerId
   const players = Object.entries(room.players ?? {}).sort(
@@ -28,10 +38,18 @@ export default function Lobby({ room, roomCode, playerId, onLeft }) {
   }
 
   async function handleStart() {
+    setBusy(true)
+    setError(null)
     try {
-      await startGame(roomCode)
+      if (mode === 'kmk') {
+        await startKmk(roomCode, await randomPeople(3))
+      } else {
+        await startGame(roomCode)
+      }
     } catch (err) {
       setError(err.message)
+    } finally {
+      setBusy(false)
     }
   }
 
@@ -121,23 +139,42 @@ export default function Lobby({ room, roomCode, playerId, onLeft }) {
       </div>
 
       <div className="toggle-row">
-        <span className="toggle-label">Turns</span>
-        {['rotating', 'free'].map((mode) => (
+        <span className="toggle-label">Game</span>
+        {[
+          ['whoami', 'Who Am I?'],
+          ['kmk', 'Kiss Marry Kill'],
+        ].map(([m, label]) => (
           <button
-            key={mode}
-            className={`seg ${(room.turnOrder ?? 'rotating') === mode ? 'active' : ''}`}
+            key={m}
+            className={`seg ${mode === m ? 'active' : ''}`}
             disabled={!isHost}
-            onClick={() => setTurnOrder(roomCode, mode)}
+            onClick={() => setGameMode(roomCode, m)}
           >
-            {mode === 'free' ? 'Free-for-all' : 'Take turns'}
+            {label}
           </button>
         ))}
       </div>
 
+      {mode === 'whoami' && (
+        <div className="toggle-row">
+          <span className="toggle-label">Turns</span>
+          {['rotating', 'free'].map((m) => (
+            <button
+              key={m}
+              className={`seg ${(room.turnOrder ?? 'rotating') === m ? 'active' : ''}`}
+              disabled={!isHost}
+              onClick={() => setTurnOrder(roomCode, m)}
+            >
+              {m === 'free' ? 'Free-for-all' : 'Take turns'}
+            </button>
+          ))}
+        </div>
+      )}
+
       {isHost ? (
         <>
-          <button className="primary" onClick={handleStart} disabled={!canStart}>
-            Start game
+          <button className="primary" onClick={handleStart} disabled={!canStart || busy}>
+            {busy ? 'Drawing…' : 'Start game'}
           </button>
           {!canStart && <p className="muted">Need at least 2 players to start.</p>}
         </>

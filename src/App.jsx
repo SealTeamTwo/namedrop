@@ -8,6 +8,7 @@ import DiscordJoin from './components/DiscordJoin'
 import Lobby from './components/Lobby'
 import AssignScreen from './components/AssignScreen'
 import Board from './components/Board'
+import KmkScreen from './components/KmkScreen'
 import RevealScreen from './components/RevealScreen'
 import SetupNotice from './components/SetupNotice'
 
@@ -116,6 +117,10 @@ export default function App() {
 
   if (room.status === 'playing') {
     return <Board room={room} roomCode={joinedCode} playerId={playerId} />
+  }
+
+  if (room.status === 'kmk') {
+    return <KmkScreen room={room} roomCode={joinedCode} playerId={playerId} />
   }
 
   return <RevealScreen room={room} roomCode={joinedCode} playerId={playerId} />

@@ -565,6 +565,52 @@ input:focus {
   transform: scale(1.15);
 }
 
+/* Kiss Marry Kill */
+.kmk-board {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+
+.fate-row {
+  display: flex;
+  gap: 0.3rem;
+  margin-top: 0.5rem;
+}
+
+.fate {
+  flex: 1;
+  padding: 0.35rem 0.2rem;
+  font-size: 0.78rem;
+}
+
+.fate.sel {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  background: rgba(124, 108, 240, 0.12);
+}
+
+.fate-results {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.fate-result-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+}
+
+.fate-voter {
+  border: 1.5px solid #34324a;
+  border-radius: 6px;
+  padding: 0.05rem 0.4rem;
+  font-size: 0.78rem;
+}
+
 /* Result badges */
 .result-badge {
   display: inline-block;

@@ -64,6 +64,7 @@ To deploy: `npm run build`, then serve `dist/` + `api/` on Vercel (project `name
 - [x] Discord Activity phase 2: OAuth identity auto-join + speaking indicators
 - [x] Playtest round 2 refinements: majority-countdown voting with undoable votes, card accent colors (14-color palette, grey default), art-deco background
 - [x] Discord app verification — approved; installed server-wide, launchable by any member without the developer
+- [x] Second game mode: Kiss Marry Kill — 3 random Wikipedia humans (filtered from random articles by description heuristics), secret simultaneous picks, group reveal
 
 ### Future ideas
 

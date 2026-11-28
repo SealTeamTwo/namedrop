@@ -79,9 +79,10 @@ export async function joinRoom(code, playerId, name, extra = {}) {
   if (!snap.exists()) throw new Error('Room not found — check the code')
   const room = snap.val()
   const alreadyIn = Boolean(room.players?.[playerId])
-  // Newcomers can enter in the lobby or between rounds (reveal screen);
-  // they'd break an in-flight round, so those are blocked.
-  if (room.status !== 'lobby' && room.status !== 'reveal' && !alreadyIn) {
+  // Newcomers can enter in the lobby, between rounds (reveal screen), or
+  // any time during Kiss Marry Kill; a Who-Am-I round in flight is blocked.
+  const joinable = ['lobby', 'reveal', 'kmk']
+  if (!joinable.includes(room.status) && !alreadyIn) {
     throw new Error('A round is in progress — try again when it ends')
   }
   const patch = { name, connected: true, ...extra }
@@ -175,6 +176,30 @@ export async function setRoomStatus(code, status) {
 
 export async function setTurnOrder(code, turnOrder) {
   await update(ref(db, `rooms/${code}`), { turnOrder })
+}
+
+export async function setGameMode(code, mode) {
+  await update(ref(db, `rooms/${code}`), { mode })
+}
+
+// --- Kiss Marry Kill mode ---
+
+// Writing `kmk` as a whole replaces the previous trio and all picks.
+export async function startKmk(code, people) {
+  await update(ref(db, `rooms/${code}`), {
+    status: 'kmk',
+    kmk: { people, revealed: false },
+  })
+}
+
+// A player's picks are written as one object, e.g. {0:'kiss',2:'kill'},
+// so moving a label between cards can't leave it on two at once.
+export async function setKmkPicks(code, playerId, picks) {
+  await set(ref(db, `rooms/${code}/kmk/picks/${playerId}`), picks)
+}
+
+export async function setKmkRevealed(code) {
+  await update(ref(db, `rooms/${code}/kmk`), { revealed: true })
 }
 
 // The assignsTo chain is already a ring over all players, so "next turn"
